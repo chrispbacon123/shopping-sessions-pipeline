@@ -1635,11 +1635,11 @@ fn process_bucket(c: &Ctx<'_>, keys: &[u64], cls_in: &mut Vec<Cl>, acc: &mut Acc
             while k < t.len() {
                 let camp = (t[k] >> 32) as u16;
                 let mut a = t[k] as u32;
-                let mut e = a + WEEKU;
+                let mut e = a.saturating_add(WEEKU);
                 k += 1;
                 loop {
                     let more = k < t.len() && (t[k] >> 32) as u16 == camp;
-                    if more && (t[k] as u32) <= e { e = (t[k] as u32) + WEEKU; k += 1; continue; }
+                    if more && (t[k] as u32) <= e { e = (t[k] as u32).saturating_add(WEEKU); k += 1; continue; }
                     let mut lo = starts.partition_point(|&s| s < a);
                     while lo < starts.len() && starts[lo] <= e {
                         acc.asst[camp as usize * nd + acc.sdays[lo] as usize] += 1;
@@ -1647,7 +1647,7 @@ fn process_bucket(c: &Ctx<'_>, keys: &[u64], cls_in: &mut Vec<Cl>, acc: &mut Acc
                     }
                     if !more { break; }
                     a = t[k] as u32;
-                    e = a + WEEKU;
+                    e = a.saturating_add(WEEKU);
                     k += 1;
                 }
             }
