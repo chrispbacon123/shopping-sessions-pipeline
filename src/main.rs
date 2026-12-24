@@ -1687,6 +1687,10 @@ fn main() {
     let ncpu: usize = std::env::var("NCPU").ok().and_then(|s| s.parse().ok()).unwrap_or(8);
     rayon::ThreadPoolBuilder::new().num_threads(ncpu).build_global().unwrap();
 
+    // CSV/PID fuzz checks need no input data, so run them before reading manifest.json
+    // (lets them run on a clean checkout with no /data).
+    if std::env::var_os("FUZZCSV").is_some() { fuzz_csv2(); return; }
+    if std::env::var_os("FUZZPID").is_some() { fuzz_pid(); return; }
     let man = std::fs::read_to_string(data.join("manifest.json")).expect("manifest");
     let get = |k: &str| -> i64 {
         let p = man.find(k).expect("key");
@@ -1703,8 +1707,6 @@ fn main() {
     let base = ws - WEEK;
     assert!(we - base < u32::MAX as i64, "window too long for u32 relative ms");
     if std::env::var_os("FUZZTS").is_some() { fuzz_ts(ws, we); return; }
-    if std::env::var_os("FUZZCSV").is_some() { fuzz_csv2(); return; }
-    if std::env::var_os("FUZZPID").is_some() { fuzz_pid(); return; }
     let fast_ts = std::env::var_os("NO_FASTTS").is_none();
     let dtab_v = DateTab::new(ws_day - 12, (we - 1).div_euclid(DAY) + 12);
     let dtab = &dtab_v;
